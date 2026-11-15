@@ -12,7 +12,8 @@ public:
      * @brief Initializes the RebootManager and records the current reboot.
      *
      * Loads previous reboot information from NVS, increments the reboot counter,
-     * stores the current reset reason, and updates internal state.
+     * updates the crash counter for critical reset reasons, stores the current
+     * reset reason, and updates internal state.
      * Should be called once at the start of setup().
      */
     static void begin();
@@ -23,6 +24,13 @@ public:
      * @return Reboot counter value
      */
     static uint32_t getRebootCount();
+
+    /**
+     * @brief Returns the number of critical resets recorded so far.
+     *
+     * @return Crash counter value
+     */
+    static uint32_t getCrashCount();
 
     /**
      * @brief Returns the last reboot reason (ESP32 constant).
@@ -65,10 +73,21 @@ public:
      */
     static void resetRebootCount();
 
+    /**
+     * @brief Clears all stored reboot statistics and reset reasons.
+     */
+    static void clear();
+
 private:
     static uint32_t _rebootCount;
+    static uint32_t _crashCount;
     static uint32_t _currentResetReason;
     static uint32_t _previousResetReason;
+
+    /**
+     * @brief Returns whether a reset reason should increment the crash counter.
+     */
+    static bool isCrashResetReason(uint32_t reason);
 
     /**
      * @brief Saves current reboot information to NVS.

@@ -4,6 +4,7 @@
 
 // Definition of static member variables
 uint32_t RebootManager::_rebootCount = 0;
+uint32_t RebootManager::_crashCount = 0;
 uint32_t RebootManager::_currentResetReason = 0;
 uint32_t RebootManager::_previousResetReason = 0;
 
@@ -14,6 +15,9 @@ void RebootManager::begin() {
 
     // Increment reboot count
     _rebootCount++;
+    if (isCrashResetReason((uint32_t)reason_)) {
+        _crashCount++;
+    }
     _previousResetReason = _currentResetReason;
     _currentResetReason = (uint32_t)reason_;
     save();
@@ -26,6 +30,7 @@ void RebootManager::save() {
     }
 
     prefs_.putUInt("reboots", _rebootCount);
+    prefs_.putUInt("crashes", _crashCount);
     prefs_.putUInt("last_reason", _currentResetReason);
     prefs_.putUInt("previous_reason", _previousResetReason);
     prefs_.end();
@@ -33,13 +38,15 @@ void RebootManager::save() {
 
 void RebootManager::load() {
     Preferences prefs_;
-    if (!prefs_.begin("RebootManager", false)) {
+    if (!prefs_.begin("RebootManager", true)) {
         _rebootCount = 0;
+        _crashCount = 0;
         _currentResetReason = 0;
         _previousResetReason = 0;
         return;
     }
     _rebootCount = prefs_.getUInt("reboots", 0);
+    _crashCount = prefs_.getUInt("crashes", 0);
     _currentResetReason = prefs_.getUInt("last_reason", 0);
     _previousResetReason = prefs_.getUInt("previous_reason", 0);
     prefs_.end();
@@ -47,6 +54,10 @@ void RebootManager::load() {
 
 uint32_t RebootManager::getRebootCount() {
     return _rebootCount;
+}
+
+uint32_t RebootManager::getCrashCount() {
+    return _crashCount;
 }
 
 uint32_t RebootManager::getLastRebootReason() {
@@ -59,6 +70,20 @@ uint32_t RebootManager::getCurrentResetReason() {
 
 uint32_t RebootManager::getPreviousResetReason() {
     return _previousResetReason;
+}
+
+bool RebootManager::isCrashResetReason(uint32_t reason) {
+    switch (reason) {
+    case ESP_RST_PANIC:
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:
+    case ESP_RST_BROWNOUT:
+    case ESP_RST_CPU_LOCKUP:
+        return true;
+    default:
+        return false;
+    }
 }
 
 String RebootManager::getRebootReasonText(uint32_t reason) {
@@ -89,5 +114,13 @@ String RebootManager::getLastRebootReasonText() {
 
 void RebootManager::resetRebootCount() {
     _rebootCount = 0;
+    save();
+}
+
+void RebootManager::clear() {
+    _rebootCount = 0;
+    _crashCount = 0;
+    _currentResetReason = 0;
+    _previousResetReason = 0;
     save();
 }

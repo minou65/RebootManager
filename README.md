@@ -24,6 +24,7 @@ A lightweight ESP32 Arduino library for tracking reboot history. It stores reboo
 ## Features
 
 - Tracks reboot count across power cycles
+- Tracks critical resets separately from normal reboots
 - Stores current and previous ESP32 reset reasons persistently
 - Converts ESP32 reset reason codes to readable text
 - Simple static API (no object lifecycle required)
@@ -70,6 +71,7 @@ void setup() {
 
   Serial.println("---- Reboot Info ----");
   Serial.println("Count: " + String(RebootManager::getRebootCount()));
+  Serial.println("Crash count: " + String(RebootManager::getCrashCount()));
   Serial.println("Current reason: " + RebootManager::getRebootReasonText(
     RebootManager::getCurrentResetReason()));
   Serial.println("Previous reason: " + RebootManager::getRebootReasonText(
@@ -88,6 +90,8 @@ void loop() {
   - Loads reboot data from persistent storage, records the current ESP32 reset reason, increments the reboot counter, and saves the updated state. Call once from `setup()`.
 - `RebootManager::getRebootCount()`
   - Returns current reboot count.
+- `RebootManager::getCrashCount()`
+  - Returns the number of critical resets (`ESP_RST_PANIC`, `ESP_RST_INT_WDT`, `ESP_RST_TASK_WDT`, `ESP_RST_WDT`, `ESP_RST_BROWNOUT`, and `ESP_RST_CPU_LOCKUP`).
 - `RebootManager::getLastRebootReason()`
   - Returns the current boot's raw ESP32 reset reason code (kept for compatibility).
 - `RebootManager::getCurrentResetReason()`
@@ -100,6 +104,8 @@ void loop() {
   - Converts a reset reason code into human-readable text.
 - `RebootManager::resetRebootCount()`
   - Resets the reboot counter to `0` and saves the change.
+- `RebootManager::clear()`
+  - Resets all counters and clears both stored reset reasons.
 
 ## Usage Examples
 
@@ -140,6 +146,20 @@ void setup() {
     RebootManager::resetRebootCount();
     Serial.println("Reboot counter reset.");
   }
+}
+
+void loop() {
+}
+```
+
+### Clearing All Reboot Statistics
+
+```cpp
+#include <RebootManager.h>
+
+void setup() {
+  RebootManager::begin();
+  RebootManager::clear();
 }
 
 void loop() {

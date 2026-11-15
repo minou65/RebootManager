@@ -4,16 +4,18 @@
 
 // Definition of static member variables
 uint32_t RebootManager::_rebootCount = 0;
-uint32_t RebootManager::_lastRebootReason = 0;
+uint32_t RebootManager::_currentResetReason = 0;
+uint32_t RebootManager::_previousResetReason = 0;
 
 void RebootManager::begin() {
-	load();
-	
+    load();
+
     esp_reset_reason_t reason_ = esp_reset_reason();
 
     // Increment reboot count
     _rebootCount++;
-    _lastRebootReason = (uint32_t)reason_;
+    _previousResetReason = _currentResetReason;
+    _currentResetReason = (uint32_t)reason_;
     save();
 }
 
@@ -24,7 +26,8 @@ void RebootManager::save() {
     }
 
     prefs_.putUInt("reboots", _rebootCount);
-    prefs_.putUInt("last_reason", _lastRebootReason);
+    prefs_.putUInt("last_reason", _currentResetReason);
+    prefs_.putUInt("previous_reason", _previousResetReason);
     prefs_.end();
 }
 
@@ -32,11 +35,13 @@ void RebootManager::load() {
     Preferences prefs_;
     if (!prefs_.begin("RebootManager", false)) {
         _rebootCount = 0;
-        _lastRebootReason = 0;
+        _currentResetReason = 0;
+        _previousResetReason = 0;
         return;
     }
     _rebootCount = prefs_.getUInt("reboots", 0);
-    _lastRebootReason = prefs_.getUInt("last_reason", 0);
+    _currentResetReason = prefs_.getUInt("last_reason", 0);
+    _previousResetReason = prefs_.getUInt("previous_reason", 0);
     prefs_.end();
 }
 
@@ -45,7 +50,15 @@ uint32_t RebootManager::getRebootCount() {
 }
 
 uint32_t RebootManager::getLastRebootReason() {
-    return _lastRebootReason;
+    return getCurrentResetReason();
+}
+
+uint32_t RebootManager::getCurrentResetReason() {
+    return _currentResetReason;
+}
+
+uint32_t RebootManager::getPreviousResetReason() {
+    return _previousResetReason;
 }
 
 String RebootManager::getRebootReasonText(uint32_t reason) {
@@ -71,7 +84,7 @@ String RebootManager::getRebootReasonText(uint32_t reason) {
 }
 
 String RebootManager::getLastRebootReasonText() {
-    return getRebootReasonText(_lastRebootReason);
+    return getRebootReasonText(_currentResetReason);
 }
 
 void RebootManager::resetRebootCount() {

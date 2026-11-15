@@ -24,7 +24,7 @@ A lightweight ESP32 Arduino library for tracking reboot history. It stores reboo
 ## Features
 
 - Tracks reboot count across power cycles
-- Stores the last ESP32 reset reason persistently
+- Stores current and previous ESP32 reset reasons persistently
 - Converts ESP32 reset reason codes to readable text
 - Simple static API (no object lifecycle required)
 - Minimal memory overhead
@@ -70,7 +70,10 @@ void setup() {
 
   Serial.println("---- Reboot Info ----");
   Serial.println("Count: " + String(RebootManager::getRebootCount()));
-  Serial.println("Last reason: " + RebootManager::getLastRebootReasonText());
+  Serial.println("Current reason: " + RebootManager::getRebootReasonText(
+    RebootManager::getCurrentResetReason()));
+  Serial.println("Previous reason: " + RebootManager::getRebootReasonText(
+    RebootManager::getPreviousResetReason()));
 }
 
 void loop() {
@@ -86,9 +89,13 @@ void loop() {
 - `RebootManager::getRebootCount()`
   - Returns current reboot count.
 - `RebootManager::getLastRebootReason()`
-  - Returns the raw ESP32 reset reason code.
+  - Returns the current boot's raw ESP32 reset reason code (kept for compatibility).
+- `RebootManager::getCurrentResetReason()`
+  - Returns the current boot's raw ESP32 reset reason code.
+- `RebootManager::getPreviousResetReason()`
+  - Returns the previous boot's raw ESP32 reset reason code.
 - `RebootManager::getLastRebootReasonText()`
-  - Returns a human-readable description of the last reason.
+  - Returns a human-readable description of the current boot's reset reason.
 - `RebootManager::getRebootReasonText(uint32_t reason)`
   - Converts a reset reason code into human-readable text.
 - `RebootManager::resetRebootCount()`

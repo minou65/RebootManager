@@ -32,6 +32,20 @@ public:
     static uint32_t getLastRebootReason();
 
     /**
+     * @brief Returns the reset reason detected during the current boot.
+     *
+     * @return Current reset reason constant
+     */
+    static uint32_t getCurrentResetReason();
+
+    /**
+     * @brief Returns the reset reason recorded during the previous boot.
+     *
+     * @return Previous reset reason constant
+     */
+    static uint32_t getPreviousResetReason();
+
+    /**
      * @brief Converts a reboot reason code to a human-readable string.
      *
      * @param reason The ESP32 reboot reason code
@@ -53,7 +67,8 @@ public:
 
 private:
     static uint32_t _rebootCount;
-    static uint32_t _lastRebootReason;
+    static uint32_t _currentResetReason;
+    static uint32_t _previousResetReason;
 
     /**
      * @brief Saves current reboot information to NVS.
